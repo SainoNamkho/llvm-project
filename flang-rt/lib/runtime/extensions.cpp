@@ -147,8 +147,8 @@ uid_t RTNAME(GetUID)() {
 }
 
 void GetUsernameEnvVar(const char *envName, char *arg, std::int64_t length) {
-  Descriptor name{*Descriptor::Create(1, runtime::strlen(envName) + 1,
-      const_cast<char *>(envName), 0)};
+  Descriptor name{*Descriptor::Create(
+      1, runtime::strlen(envName) + 1, const_cast<char *>(envName), 0)};
   Descriptor value{*Descriptor::Create(1, length, arg, 0)};
 
   RTNAME(GetEnvVariable)
@@ -204,7 +204,7 @@ void FORTRAN_PROCEDURE_NAME(getarg)(
 void FORTRAN_PROCEDURE_NAME(getlog)(char *arg, std::int64_t length) {
 #if _REENTRANT || _POSIX_C_SOURCE >= 199506L
   if (length >= 1 && getlogin_r(arg, length) == 0) {
-    auto loginLen{Fortran::runtime::strlen(arg)};
+    auto loginLen{runtime::strlen(arg)};
     runtime::memset(
         arg + loginLen, ' ', static_cast<std::size_t>(length) - loginLen);
     return;
