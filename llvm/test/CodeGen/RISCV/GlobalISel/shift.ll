@@ -106,7 +106,7 @@ define i16 @test_shl_i48_2(i48 %x, i48 %y) {
   ret i16 %trunc
 }
 
-define i16 @test_fshl_i32(i32 %x, i32 %_, i32 %y) {
+define i32 @test_fshl_i32(i32 %x, i32 %_, i32 %y) {
 ; RV32-LABEL: test_fshl_i32:
 ; RV32:       # %bb.0:
 ; RV32-NEXT:    not a3, a2
@@ -127,12 +127,10 @@ define i16 @test_fshl_i32(i32 %x, i32 %_, i32 %y) {
   %fshl = call i32 @llvm.fshl.i32(i32 %x, i32 %_, i32 %y)
   %shl = shl i32 %x, %y
   %or = or i32 %fshl, %shl
-  %and = and i32 %or, %fshl
-  %trunc = trunc i32 %and to i16
-  ret i16 %trunc
+  ret i32 %or
 }
 
-define i16 @test_fshr_i32(i32 %_, i32 %x, i32 %y) {
+define i32 @test_fshr_i32(i32 %_, i32 %x, i32 %y) {
 ; RV32-LABEL: test_fshr_i32:
 ; RV32:       # %bb.0:
 ; RV32-NEXT:    not a3, a2
@@ -153,7 +151,5 @@ define i16 @test_fshr_i32(i32 %_, i32 %x, i32 %y) {
   %fshr = call i32 @llvm.fshr.i32(i32 %_, i32 %x, i32 %y)
   %lshr = lshr i32 %x, %y
   %or = or i32 %fshr, %lshr
-  %and = and i32 %or, %fshr
-  %trunc = trunc i32 %and to i16
-  ret i16 %trunc
+  ret i32 %or
 }
