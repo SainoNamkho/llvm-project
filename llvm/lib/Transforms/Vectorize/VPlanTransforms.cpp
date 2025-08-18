@@ -1809,9 +1809,11 @@ struct VPCSEDenseMapInfo : public DenseMapInfo<VPSingleDefRecipe *> {
         Def->getVPDefID(), getOpcodeOrIntrinsicID(Def),
         TypeInfo.inferScalarType(Def), vputils::isSingleScalar(Def),
         hash_combine_range(Def->operands()));
-    return isa<VPReplicateRecipe>(Def)
-               ? hash_combine(Result, Def->getUnderlyingInstr())
-               : Result;
+    if (isa<VPReplicateRecipe>(Def))
+      return hash_combine(Result, Def->getUnderlyingInstr());
+    if (auto *RFlags = dyn_cast<VPRecipeWithIRFlags>(Def))
+      return hash_combine(Result, RFlags->getPredicate());
+    return Result;
   }
 
   /// Check equality of underlying data of \p L and \p R.
@@ -1827,6 +1829,9 @@ struct VPCSEDenseMapInfo : public DenseMapInfo<VPSingleDefRecipe *> {
                   equal(L->operands(), R->operands());
     if (Result && isa<VPReplicateRecipe>(L))
       Result = L->getUnderlyingInstr() == R->getUnderlyingInstr();
+    if (Result && isa<VPRecipeWithIRFlags>(L))
+      Result = cast<VPRecipeWithIRFlags>(L)->getPredicate() ==
+               cast<VPRecipeWithIRFlags>(R)->getPredicate();
     assert((!Result || getHashValue(L) == getHashValue(R)) &&
            "Divergent hashes of equal values");
     return Result;

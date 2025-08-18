@@ -792,8 +792,8 @@ public:
   }
 
   CmpInst::Predicate getPredicate() const {
-    assert(OpType == OperationType::Cmp &&
-           "recipe doesn't have a compare predicate");
+    if (OpType != OperationType::Cmp)
+      return CmpInst::BAD_ICMP_PREDICATE;
     return CmpPredicate;
   }
 
