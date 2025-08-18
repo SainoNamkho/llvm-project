@@ -78,7 +78,7 @@ static std::optional<std::string> formatIfNeeded(StringRef IntegerLiteral,
                            Style.NumericLiteralCase.Prefix);
   }
   // Reformat this slice as HexDigit whether or not the digit has hexadecimal
-  // characters because binary/decimal/octal digits are unchanged
+  // characters because binary/decimal/octal digits are unchanged.
   Formatted += transformComponent(
       IntegerLiteral.slice(
           N.BaseLetterPos == llvm::StringRef::npos ? 0 : 1 + N.BaseLetterPos,
