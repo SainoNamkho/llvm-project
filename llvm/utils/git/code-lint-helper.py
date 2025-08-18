@@ -372,7 +372,7 @@ if __name__ == "__main__":
     comments = []
     clang_tidy_runner = ClangTidyDiffHelper(
         build_path=parsed_args.build_path,
-        clang_tidy_binary=parsed_args.clang_tidy_binary
+        clang_tidy_binary=parsed_args.clang_tidy_binary,
     )
 
     print("running tool")
