@@ -59,7 +59,7 @@ jobs:
 
       - name: Create python3 venv
         run: |
-          apt install -y python3-venv &&
+          sudo apt install -y python3-venv &&
           python3 -m venv venv
       
       - name: Install python dependencies
