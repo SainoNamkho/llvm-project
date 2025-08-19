@@ -58,7 +58,9 @@ jobs:
       # FIXME: add setup of sccache
 
       - name: Create python3 venv
-        run: python3 -m venv venv
+        run: |
+          apt install -y python3-venv &&
+          python3 -m venv venv
       
       - name: Install python dependencies
         run: ./venv/bin/pip install -r code-format-tools/llvm/utils/git/requirements_linting.txt
