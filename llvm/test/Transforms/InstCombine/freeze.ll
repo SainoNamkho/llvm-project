@@ -956,8 +956,8 @@ exit:                                             ; preds = %loop
 }
 
 ; Same as previous, but also requires freezing %n.
-define void @fold_fold_phi_gep_phi_offset_multiple(ptr %init, ptr %end, i64 %n) {
-; CHECK-LABEL: @fold_fold_phi_gep_phi_offset_multiple(
+define void @fold_phi_gep_phi_offset_multiple(ptr %init, ptr %end, i64 %n) {
+; CHECK-LABEL: @fold_phi_gep_phi_offset_multiple(
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    [[TMP0:%.*]] = freeze ptr [[INIT:%.*]]
 ; CHECK-NEXT:    [[TMP1:%.*]] = freeze i64 [[N:%.*]]
