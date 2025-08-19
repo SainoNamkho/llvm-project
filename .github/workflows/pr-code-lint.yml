@@ -51,6 +51,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref }} # FIXME: github.base_ref
           sparse-checkout: |
             llvm/utils/git/code-lint-helper.py
+            llvm/utils/git/requirements_linting.txt
             clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py
           sparse-checkout-cone-mode: false
           path: code-lint-tools
