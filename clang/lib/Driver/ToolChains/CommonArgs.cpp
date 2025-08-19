@@ -151,11 +151,22 @@ static bool useFramePointerForTargetByDefault(const llvm::opt::ArgList &Args,
   return true;
 }
 
-static bool useLeafFramePointerForTargetByDefault(const llvm::Triple &Triple) {
+static bool
+useLeafFramePointerForTargetByDefault(const llvm::opt::ArgList &Args,
+                                      const llvm::Triple &Triple) {
   if (Triple.isAArch64() || Triple.isPS() || Triple.isVE() ||
       (Triple.isAndroid() && !Triple.isARM()))
     return false;
 
+  if (Triple.isARM() && Triple.isOSBinFormatMachO()) {
+    if (Arg *A = Args.getLastArg(options::OPT_O_Group)) {
+      if (A->getOption().matches(options::OPT_O)) {
+        StringRef S(A->getValue());
+        if (S == "s" || S == "z")
+          return false;
+      }
+    }
+  }
   return true;
 }
 
@@ -252,7 +263,7 @@ getFramePointerKind(const llvm::opt::ArgList &Args,
                    clang::driver::options::OPT_fomit_frame_pointer, DefaultFP);
 
   bool DefaultLeafFP =
-      useLeafFramePointerForTargetByDefault(Triple) ||
+      useLeafFramePointerForTargetByDefault(Args, Triple) ||
       (EnableFP && framePointerImpliesLeafFramePointer(Args, Triple));
   bool EnableLeafFP = Args.hasFlag(
       clang::driver::options::OPT_mno_omit_leaf_frame_pointer,

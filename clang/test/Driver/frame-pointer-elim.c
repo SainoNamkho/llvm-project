@@ -221,5 +221,31 @@
 // RUN: %clang -### --target=aarch64-pc-windows-msvc -S -fomit-frame-pointer %s 2>&1 |  \
 // RUN:   FileCheck --check-prefix=KEEP-RESERVED %s
 
+// At all optimization levels, -fno-omit-frame-pointer gives the default behavior.
+// RUN: %clang --target=armv7-apple-macho -### -S -Os %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NON-LEAF %s
+// RUN: %clang --target=armv7-apple-macho -### -S -Oz %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NON-LEAF %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O0 %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O1 %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O2 %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O3 %s -o %t.s -fno-omit-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+
+// All all optimization levels, the frame pointer is "none" if -fomit-frame-pointer is specified.
+// RUN: %clang --target=armv7-apple-macho -### -S -Os %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -Oz %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O0 %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O3 %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O1 %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O2 %s -o %t.s -fomit-frame-pointer    2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+
+// At -Oz/-Os, -fno-omit-frame-pointer + -mno-omit-leaf-frame-pointer give frame-pointer=all
+// RUN: %clang --target=armv7-apple-macho -### -S -Os %s -o %t.s -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+// RUN: %clang --target=armv7-apple-macho -### -S -Oz %s -o %t.s -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-ALL %s
+
+// At -O0/1/2/3, -fomit-frame-pointer wins over -mno-omit-leaf-frame-pointer
+// RUN: %clang --target=armv7-apple-macho -### -S -O0 %s -o %t.s -fomit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O3 %s -o %t.s -fomit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O1 %s -o %t.s -fomit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O2 %s -o %t.s -fomit-frame-pointer -mno-omit-leaf-frame-pointer 2>&1 | FileCheck -check-prefix=KEEP-NONE %s
+
 void f0() {}
 void f1() { f0(); }

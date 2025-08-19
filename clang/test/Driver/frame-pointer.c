@@ -80,11 +80,25 @@
 // RUN: %clang --target=loongarch64 -### -S -O3 %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECK3-64 %s
 // RUN: %clang --target=loongarch64 -### -S -Os %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECKs-64 %s
 
+// RUN: %clang --target=armv7-apple-macho -### -S -Os %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECKs-32-MACHO %s
+// RUN: %clang --target=armv7-apple-macho -### -S -Oz %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECKz-32-MACHO %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O0 %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECK0-32-MACHO %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O1 %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECK1-32-MACHO %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O2 %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECK2-32-MACHO %s
+// RUN: %clang --target=armv7-apple-macho -### -S -O3 %s -o %t.s 2>&1 | FileCheck -check-prefix=CHECK3-32-MACHO %s
+
 // CHECK0-32: -mframe-pointer=all
 // CHECK1-32-NOT: -mframe-pointer=all
 // CHECK2-32-NOT: -mframe-pointer=all
 // CHECK3-32-NOT: -mframe-pointer=all
 // CHECKs-32-NOT: -mframe-pointer=all
+
+// CHECKs-32-MACHO: -mframe-pointer=non-leaf
+// CHECKz-32-MACHO: -mframe-pointer=non-leaf
+// CHECK0-32-MACHO: -mframe-pointer=all
+// CHECK1-32-MACHO: -mframe-pointer=all
+// CHECK2-32-MACHO: -mframe-pointer=all
+// CHECK3-32-MACHO: -mframe-pointer=all
 
 // CHECK0-64: -mframe-pointer=all
 // CHECK1-64-NOT: -mframe-pointer=all
