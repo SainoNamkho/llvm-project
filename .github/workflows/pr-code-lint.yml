@@ -67,9 +67,7 @@ jobs:
         run: |
           python -m venv .venv
           source .venv/bin/activate
-          python -m pip install -r code-format-tools/llvm/utils/git/requirements_linting.txt
-          echo "$VIRTUAL_ENV/bin" >> $GITHUB_PATH
-          echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> $GITHUB_ENV
+          python -m pip install -r code-lint-tools/llvm/utils/git/requirements_linting.txt
       #- name: Install python dependencies
       #  run: ./venv/bin/pip install -r code-format-tools/llvm/utils/git/requirements_linting.txt
       
@@ -101,9 +99,11 @@ jobs:
                 genconfusable # for "ConfusableIdentifierCheck.h"
 
       - name: Run code linter
+        shell: bash
         env:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
+          source .venv/bin/activate
           echo "[]" > comments &&
           python ./code-lint-tools/llvm/utils/git/code-lint-helper.py \
             --write-comment-to-file \
