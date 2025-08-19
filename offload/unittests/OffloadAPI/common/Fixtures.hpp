@@ -8,6 +8,7 @@
 
 #include <OffloadAPI.h>
 #include <OffloadPrint.hpp>
+#include <condition_variable>
 #include <gtest/gtest.h>
 #include <mutex>
 #include <thread>
@@ -88,7 +89,7 @@ struct ManuallyTriggeredTask {
     if (auto Err = olLaunchHostFunction(
             Queue,
             [](void *That) {
-              reinterpret_cast<ManuallyTriggeredTask *>(That)->wait();
+              static_cast<ManuallyTriggeredTask *>(That)->wait();
             },
             this))
       return Err;
@@ -99,6 +100,7 @@ struct ManuallyTriggeredTask {
   void wait() {
     std::unique_lock<std::mutex> lk(M);
     CV.wait_for(lk, std::chrono::milliseconds(1000), [&] { return Flag; });
+    EXPECT_TRUE(Flag);
   }
 
   ol_result_t trigger() {
