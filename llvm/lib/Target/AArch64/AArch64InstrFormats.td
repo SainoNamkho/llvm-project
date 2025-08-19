@@ -1324,7 +1324,9 @@ def logical_vec_hw_shift : Operand<i32> {
 // A vector move shifter operand:
 //  {0} - imm1: #8 or #16
 def move_vec_shift : Operand<i32> {
+  let OperandNamespace = "AArch64";
   let PrintMethod = "printShifter";
+  let OperandType = "OPERAND_MSL_SHIFT";
   let EncoderMethod = "getMoveVecShifterOpValue";
   let ParserMatchClass = MoveVecShifterOperand;
 }
@@ -8814,6 +8816,7 @@ class SIMDModifiedImmMoveMSL<bit Q, bit op, bits<4> cmode,
   bits<1> shift;
   let Inst{15-13} = cmode{3-1};
   let Inst{12}    = shift;
+  let Inst{30} = Q;
 }
 
 class SIMDModifiedImmVectorNoShift<bit Q, bit op, bit op2, bits<4> cmode,
