@@ -48,8 +48,8 @@ jobs:
       - name: Fetch code linting utils
         uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.head_ref }} # FIXME: github.base_ref
+          repository: ${{ github.event.pull_request.head.repo.full_name }} #FIXME: ${{ github.repository }} 
+          ref: ${{ github.event.pull_request.head.ref }} # FIXME: github.base_ref
           sparse-checkout: |
             llvm/utils/git/code-lint-helper.py
             clang-tools-extra/clang-tidy/tool/clang-tidy-diff.py
