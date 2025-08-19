@@ -130,12 +130,10 @@ bool X86WinEHUnwindV2::runOnMachineFunction(MachineFunction &MF) {
         break;
 
       case X86::SEH_StackAlloc:
-      case X86::SEH_SetFrame:
         if (State != FunctionState::InProlog)
-          llvm_unreachable("SEH_StackAlloc or SEH_SetFrame outside of prolog");
+          llvm_unreachable("SEH_StackAlloc outside of prolog");
         // Assume a large alloc...
-        ApproximatePrologCodeCount +=
-            (MI.getOpcode() == X86::SEH_StackAlloc) ? 3 : 1;
+        ApproximatePrologCodeCount += 3;
         HasStackAlloc = true;
         break;
 
@@ -147,9 +145,10 @@ bool X86WinEHUnwindV2::runOnMachineFunction(MachineFunction &MF) {
         ApproximatePrologCodeCount += 3;
         break;
 
+      case X86::SEH_SetFrame:
       case X86::SEH_PushFrame:
         if (State != FunctionState::InProlog)
-          llvm_unreachable("SEH_PushFrame outside of prolog");
+          llvm_unreachable("SEH_SetFrame or SEH_PushFrame outside of prolog");
         ApproximatePrologCodeCount++;
         break;
 
