@@ -324,6 +324,9 @@ clang-format
 ------------
 - Add ``SpaceInEmptyBraces`` option and set it to ``Always`` for WebKit style.
 
+- Deprecate option ``SplitEmptyRecord`` and replace it with ``WrapEmptyRecord`` that
+  allows formatting empty records as single-line.
+
 libclang
 --------
 
