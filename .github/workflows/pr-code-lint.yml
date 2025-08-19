@@ -16,6 +16,9 @@ jobs:
   code_linter:
     if: github.repository_owner == 'llvm'
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
     container:
       image: 'ghcr.io/llvm/ci-ubuntu-24.04:latest'
     timeout-minutes: 60
@@ -64,11 +67,10 @@ jobs:
           python-version: '3.12'
       
       - name: Install dependencies
-        shell: bash
         run: |
-          python -m venv .venv
+          python3 -m venv .venv
           source .venv/bin/activate
-          python -m pip install -r code-lint-tools/llvm/utils/git/requirements_linting.txt
+          python3 -m pip install -r code-lint-tools/llvm/utils/git/requirements_linting.txt
       #- name: Install python dependencies
       #  run: ./venv/bin/pip install -r code-format-tools/llvm/utils/git/requirements_linting.txt
       
@@ -80,8 +82,18 @@ jobs:
       # FIXME: create special mapping for 'gen' targets, for now build predefined set
       # FIXME: add compute_projects.py, previously it failed with error '3: Syntax error: "(" unexpected'
       - name: Configure and Build
-        shell: bash
         run: |
+          git config --global --add safe.directory '*'
+
+          source <(git diff --name-only HEAD~1...HEAD | python3 .ci/compute_projects.py)
+
+          if [[ "${projects_to_build}" == "" ]]; then
+            echo "No projects to analyze"
+            exit 0
+          fi
+
+          echo "Building projects: ${projects_to_build}"
+
           cmake -G Ninja \
                 -B build \
                 -S llvm \
@@ -96,17 +108,15 @@ jobs:
           
           ninja -C build \
                 clang-tablegen-targets \
-                intrinsics_gen \
                 genconfusable # for "ConfusableIdentifierCheck.h"
 
       - name: Run code linter
-        shell: bash
         env:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
           source .venv/bin/activate
           echo "[]" > comments &&
-          python ./code-lint-tools/llvm/utils/git/code-lint-helper.py \
+          python3 ./code-lint-tools/llvm/utils/git/code-lint-helper.py \
             --write-comment-to-file \
             --start-rev HEAD~1 \
             --end-rev HEAD \
