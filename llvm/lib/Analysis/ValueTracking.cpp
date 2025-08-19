@@ -423,6 +423,22 @@ static void computeKnownBitsMul(const Value *Op0, const Value *Op1, bool NSW,
     Known.makeNonNegative();
   else if (isKnownNegative && !Known.isNonNegative())
     Known.makeNegative();
+
+  // Check if both operands are the same sign-extension of a single value.
+  const Value *A = nullptr;
+  if (match(Op0, m_SExt(m_Value(A))) && match(Op1, m_SExt(m_Specific(A)))) {
+    unsigned SignBits = ComputeNumSignBits(Op0, DemandedElts, Q, Depth + 1);
+    unsigned TyBits = Op0->getType()->getScalarSizeInBits();
+    // The output of the Mul can be at most twice the valid bits
+    unsigned OutValidBits = 2 * (TyBits - SignBits + 1);
+    unsigned OutSignBits =
+        OutValidBits > TyBits ? 1 : TyBits - OutValidBits + 1;
+
+    if (OutSignBits > 1) {
+      APInt KnownZeroMask = APInt::getHighBitsSet(TyBits, OutSignBits);
+      Known.Zero |= KnownZeroMask;
+    }
+  }
 }
 
 void llvm::computeKnownBitsFromRangeMetadata(const MDNode &Ranges,
