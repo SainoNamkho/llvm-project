@@ -8,7 +8,7 @@
 //
 // This file contains the AArch64 implementation of the TargetInstrInfo class.
 //
-//===-------------------------------------------------------------------xf---===//
+//===----------------------------------------------------------------------===//
 
 #include "AArch64InstrInfo.h"
 #include "AArch64ExpandImm.h"
