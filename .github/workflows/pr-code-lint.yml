@@ -103,7 +103,7 @@ jobs:
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
           echo "[]" > comments &&
-          ./venv/bin/python3 ./code-lint-tools/llvm/utils/git/code-lint-helper.py \
+          python ./code-lint-tools/llvm/utils/git/code-lint-helper.py \
             --write-comment-to-file \
             --start-rev HEAD~1 \
             --end-rev HEAD \
