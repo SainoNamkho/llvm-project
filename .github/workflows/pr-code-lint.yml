@@ -63,6 +63,7 @@ jobs:
           python-version: '3.12'
       
       - name: Install dependencies
+        shell: bash
         run: |
           python -m venv .venv
           source .venv/bin/activate
@@ -80,6 +81,7 @@ jobs:
       # FIXME: create special mapping for 'gen' targets, for now build predefined set
       # FIXME: add compute_projects.py, previously it failed with error '3: Syntax error: "(" unexpected'
       - name: Configure and Build
+        shell: bash
         run: |
           cmake -G Ninja \
                 -B build \
