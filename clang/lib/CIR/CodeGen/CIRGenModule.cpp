@@ -1323,8 +1323,7 @@ cir::GlobalViewAttr
 CIRGenModule::getAddrOfConstantStringFromLiteral(const StringLiteral *s,
                                                  StringRef name) {
   cir::GlobalOp gv = getGlobalForStringLiteral(s, name);
-  auto arrayTy = mlir::dyn_cast<cir::ArrayType>(gv.getSymType());
-  assert(arrayTy && "String literal must be array");
+  auto arrayTy = mlir::cast<cir::ArrayType>(gv.getSymType());
   assert(!cir::MissingFeatures::addressSpace());
   cir::PointerType ptrTy = getBuilder().getPointerTo(arrayTy.getElementType());
 
