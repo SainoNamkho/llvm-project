@@ -76,6 +76,8 @@ jobs:
       # FIXME: create special mapping for 'gen' targets, for now build predefined set
       - name: Configure and Build
         run: |
+          git config --global --add safe.directory '*'
+
           source <(git diff --name-only HEAD~1..HEAD | python3 .ci/compute_projects.py)
 
           if [[ "${projects_to_build}" == "" ]]; then
