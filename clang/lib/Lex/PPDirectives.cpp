@@ -23,6 +23,7 @@
 #include "clang/Basic/SourceManager.h"
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Basic/TokenKinds.h"
+#include "clang/Frontend/CompilerInstance.h"
 #include "clang/Lex/CodeCompletionHandler.h"
 #include "clang/Lex/HeaderSearch.h"
 #include "clang/Lex/LexDiagnostic.h"
@@ -36,6 +37,7 @@
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Lex/Token.h"
 #include "clang/Lex/VariadicMacroSupport.h"
+#include "clang/Serialization/ASTReader.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
@@ -2241,6 +2243,7 @@ OptionalFileEntryRef Preprocessor::LookupHeaderIncludeOrImport(
   return std::nullopt;
 }
 
+bool first = true;
 /// Handle either a #include-like directive or an import declaration that names
 /// a header file.
 ///
@@ -2310,7 +2313,6 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
   SmallString<1024> RelativePath;
   // We get the raw path only if we have 'Callbacks' to which we later pass
   // the path.
-  ModuleMap::KnownHeader SuggestedModule;
   SourceLocation FilenameLoc = FilenameTok.getLocation();
   StringRef LookupFilename = Filename;
 
@@ -2325,10 +2327,40 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
     BackslashStyle = llvm::sys::path::Style::windows;
   }
 
-  OptionalFileEntryRef File = LookupHeaderIncludeOrImport(
-      &CurDir, Filename, FilenameLoc, FilenameRange, FilenameTok,
-      IsFrameworkFound, IsImportDecl, IsMapped, LookupFrom, LookupFromFile,
-      LookupFilename, RelativePath, SearchPath, SuggestedModule, isAngled);
+  N2978::BTCNonModule BTCNonMod;
+  if (getHeaderSearchInfo().getHeaderSearchOpts().NoScanIPC) {
+    N2978::CTBNonModule CTBNonMod;
+    CTBNonMod.isHeaderUnit = IsImportDecl;
+    CTBNonMod.str = Filename.str();
+
+    // if compiler option is given
+    // if ()
+
+    // receive this from CompilerInstance
+    if (const auto &Result = CI->getIPCManagerCompiler()->receiveBTCNonModule(std::move(CTBNonMod)); Result) {
+      BTCNonMod = *Result;
+      BTCNonMod.user = true;
+    }
+  }
+
+  ModuleMap::KnownHeader SuggestedModule;
+  OptionalFileEntryRef File;
+
+  if (BTCNonMod.isHeaderUnit) {
+    IsImportDecl = true;
+    serialization::ModuleFile *f;
+    CI->loadModuleFile("ccat.pcm", f);
+    f->Kind = serialization::MK_PrebuiltModule;
+    auto Reader = CI->getASTReader();
+    serialization::SubmoduleID Id = Reader->getGlobalSubmoduleID(*f, serialization::NUM_PREDEF_SUBMODULE_IDS);
+    SuggestedModule = {Reader->getSubmodule(Id), ModuleMap::NormalHeader};
+  }
+  else {
+    File = LookupHeaderIncludeOrImport(
+        &CurDir, Filename, FilenameLoc, FilenameRange, FilenameTok,
+        IsFrameworkFound, IsImportDecl, IsMapped, LookupFrom, LookupFromFile,
+        LookupFilename, RelativePath, SearchPath, SuggestedModule, isAngled);
+  }
 
   if (usingPCHWithThroughHeader() && SkippingUntilPCHThroughHeader) {
     if (File && isPCHThroughHeader(&File->getFileEntry()))
@@ -2369,7 +2401,8 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
   Module *ModuleToImport = SuggestedModule.getModule();
 
   bool MaybeTranslateInclude = Action == Enter && File && ModuleToImport &&
-                               !ModuleToImport->isForBuilding(getLangOpts());
+          !ModuleToImport->isForBuilding(getLangOpts()) ||
+      BTCNonMod.isHeaderUnit;
 
   // Maybe a usable Header Unit
   bool UsableHeaderUnit = false;
@@ -2472,6 +2505,8 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
 
   bool IsFirstIncludeOfFile = false;
 
+
+
   // Ask HeaderInfo if we should enter this #include file.  If not, #including
   // this file will have no effect.
   if (Action == Enter && File &&
@@ -2517,8 +2552,10 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
       Callbacks->FileSkipped(*File, FilenameTok, FileCharacter);
   }
 
+  /*
   if (!File)
     return {ImportAction::None};
+    */
 
   // If this is a C++20 pp-import declaration, diagnose if we didn't find any
   // module corresponding to the named header.
@@ -2529,8 +2566,8 @@ Preprocessor::ImportAction Preprocessor::HandleHeaderIncludeOrImport(
   }
 
   // Issue a diagnostic if the name of the file on disk has a different case
-  // than the one we're about to open.
-  const bool CheckIncludePathPortability =
+  // than the one we're about to open. Not checked if it is an IPC received module.
+  const bool CheckIncludePathPortability = !BTCNonMod.isHeaderUnit &&
       !IsMapped && !File->getFileEntry().tryGetRealPathName().empty();
 
   if (CheckIncludePathPortability) {

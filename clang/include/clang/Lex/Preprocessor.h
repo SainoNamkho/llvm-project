@@ -87,6 +87,10 @@ namespace Builtin {
 class Context;
 }
 
+namespace serialization {
+class ModuleFile;
+}
+
 /// Stores token information for comparing actual tokens with
 /// predefined values.  Only handles simple tokens and identifiers.
 class TokenValue {
@@ -304,6 +308,11 @@ class Preprocessor {
   bool IncrementalProcessing = false;
 
 public:
+
+  /// Called when the preprocessor wants to load a new header-unit
+  /// when -noScanIPC flag is set.
+  class CompilerInstance  *CI;
+
   /// The kind of translation unit we are processing.
   const TranslationUnitKind TUKind;
 
