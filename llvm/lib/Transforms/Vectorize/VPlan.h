@@ -792,8 +792,8 @@ public:
   }
 
   CmpInst::Predicate getPredicate() const {
-    assert(OpType == OperationType::Cmp &&
-           "recipe doesn't have a compare predicate");
+    if (OpType != OperationType::Cmp)
+      return CmpInst::BAD_ICMP_PREDICATE;
     return CmpPredicate;
   }
 
@@ -894,6 +894,11 @@ struct VPRecipeWithIRFlags : public VPSingleDefRecipe, public VPIRFlags {
 
   static inline bool classof(const VPValue *V) {
     auto *R = dyn_cast_or_null<VPRecipeBase>(V->getDefiningRecipe());
+    return R && classof(R);
+  }
+
+  static inline bool classof(const VPSingleDefRecipe *U) {
+    auto *R = dyn_cast<VPRecipeBase>(U);
     return R && classof(R);
   }
 
